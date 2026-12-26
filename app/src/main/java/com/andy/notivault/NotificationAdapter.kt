@@ -2,6 +2,7 @@ package com.andy.notivault
 
 import android.app.AlertDialog
 import android.content.Context
+import android.content.Intent
 import android.text.format.DateUtils
 import android.view.LayoutInflater
 import android.view.View
@@ -10,6 +11,7 @@ import android.widget.BaseAdapter
 import android.widget.ImageButton
 import android.widget.ImageView
 import android.widget.TextView
+import android.widget.Toast
 import java.text.SimpleDateFormat
 import java.util.*
 
@@ -62,14 +64,39 @@ class NotificationAdapter(
             DateUtils.MINUTE_IN_MILLIS
         )
 
+        // Bấm vào cả dòng thông báo -> mở thẳng tin nhắn hoặc mở app gốc
+        view.setOnClickListener {
+            openNotificationSource(item)
+        }
+
         btnInfo.setOnClickListener {
             AlertDialog.Builder(context)
                 .setTitle(item.appName)
                 .setMessage("Package: ${item.packageName}\nThời gian: ${exactFmt.format(Date(item.timestamp))}\n\nTiêu đề: ${item.title}\n\nNội dung:\n${item.text}")
-                .setPositiveButton("Đóng", null)
+                .setPositiveButton("Mở app") { _, _ -> openNotificationSource(item) }
+                .setNegativeButton("Đóng", null)
                 .show()
         }
 
         return view
+    }
+
+    private fun openNotificationSource(item: NotiItem) {
+        // 1. Thử mở thẳng đoạn chat qua PendingIntent đã lưu
+        val pi = IntentCache.get(item.timestamp, item.packageName)
+        if (pi != null) {
+            try {
+                pi.send()
+                return
+            } catch (_: Exception) {}
+        }
+        // 2. Fallback: mở ứng dụng gốc
+        val launchIntent = context.packageManager.getLaunchIntentForPackage(item.packageName)
+        if (launchIntent != null) {
+            launchIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP)
+            context.startActivity(launchIntent)
+        } else {
+            Toast.makeText(context, "Không tìm thấy ứng dụng ${item.appName}", Toast.LENGTH_SHORT).show()
+        }
     }
 }

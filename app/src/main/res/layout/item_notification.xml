@@ -70,6 +70,8 @@
 
     <ImageButton
         android:id="@+id/btnInfo"
+        android:focusable="false"
+        android:focusableInTouchMode="false"
         android:layout_width="32dp"
         android:layout_height="32dp"
         android:background="?attr/selectableItemBackgroundBorderless"
