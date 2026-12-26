@@ -22,17 +22,21 @@ class BackgroundRefreshReceiver : BroadcastReceiver() {
         private const val REQ_CODE = 2002
 
         fun performRefresh(context: Context): Int {
-            val pm = context.getSystemService(Context.POWER_SERVICE) as PowerManager
-            val wakeLock = pm.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "NotiVault:RefreshWakeLock")
+            var wakeLock: PowerManager.WakeLock? = null
             var count = 0
             try {
-                // Giữ CPU tỉnh ngắn (5 giây) để đánh thức kết nối/tiến trình của các app đã chọn
-                wakeLock.acquire(5_000L)
+                try {
+                    val pm = context.getSystemService(Context.POWER_SERVICE) as PowerManager
+                    wakeLock = pm.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "NotiVault:RefreshWakeLock")
+                    wakeLock.acquire(5_000L)
+                } catch (_: SecurityException) {
+                    // Bỏ qua an toàn nếu hệ thống từ chối WakeLock
+                }
+
                 val pkgs = AppRefreshPrefs.getSelectedPackages(context)
                 val pkgMgr = context.packageManager
                 for (pkg in pkgs) {
                     try {
-                        // Kiểm tra và gửi broadcast kích hoạt nhẹ (không làm phiền người dùng)
                         val info = pkgMgr.getPackageInfo(pkg, PackageManager.GET_ACTIVITIES)
                         if (info != null) {
                             val ping = Intent("android.intent.action.SYNC").apply {
@@ -44,7 +48,9 @@ class BackgroundRefreshReceiver : BroadcastReceiver() {
                     } catch (_: Exception) {}
                 }
             } finally {
-                if (wakeLock.isHeld) wakeLock.release()
+                try {
+                    if (wakeLock?.isHeld == true) wakeLock.release()
+                } catch (_: Exception) {}
             }
             return count
         }

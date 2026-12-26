@@ -228,6 +228,18 @@ class MainActivity : AppCompatActivity() {
         }
         lvApps.adapter = refreshAdapter
 
+        val sortAndFilterApps = { query: String ->
+            val q = query.trim().lowercase()
+            val matched = if (q.isEmpty()) allInstalledApps
+            else allInstalledApps.filter { it.name.lowercase().contains(q) || it.source.lowercase().contains(q) }
+            // Đẩy các app đã tick chọn lên đầu danh sách
+            filteredInstalledApps = matched.sortedWith(
+                compareByDescending<InstalledAppRow> { selectedRefreshPkgs.contains(it.pkg) }
+                    .thenBy { it.name.lowercase() }
+            )
+            refreshAdapter.notifyDataSetChanged()
+        }
+
         lvApps.setOnItemClickListener { _, _, position, _ ->
             val pkg = filteredInstalledApps[position].pkg
             if (selectedRefreshPkgs.contains(pkg)) {
@@ -235,15 +247,12 @@ class MainActivity : AppCompatActivity() {
             } else {
                 selectedRefreshPkgs.add(pkg)
             }
-            refreshAdapter.notifyDataSetChanged()
+            sortAndFilterApps(etSearchApps.text?.toString() ?: "")
         }
 
         etSearchApps.addTextChangedListener(object : TextWatcher {
             override fun afterTextChanged(s: Editable?) {
-                val q = s?.toString()?.trim()?.lowercase() ?: ""
-                filteredInstalledApps = if (q.isEmpty()) allInstalledApps
-                else allInstalledApps.filter { it.name.lowercase().contains(q) || it.source.lowercase().contains(q) }
-                refreshAdapter.notifyDataSetChanged()
+                sortAndFilterApps(s?.toString() ?: "")
             }
             override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {}
             override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {}
@@ -261,7 +270,10 @@ class MainActivity : AppCompatActivity() {
                 InstalledAppRow(pm.getApplicationLabel(it).toString(), it.packageName, src)
             }
             .sortedBy { it.name.lowercase() }
-        filteredInstalledApps = allInstalledApps
+        filteredInstalledApps = allInstalledApps.sortedWith(
+            compareByDescending<InstalledAppRow> { selectedRefreshPkgs.contains(it.pkg) }
+                .thenBy { it.name.lowercase() }
+        )
         refreshAdapter.notifyDataSetChanged()
     }
 
