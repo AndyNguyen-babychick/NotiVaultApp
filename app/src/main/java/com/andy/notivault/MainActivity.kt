@@ -25,6 +25,8 @@ class MainActivity : AppCompatActivity() {
         setContentView(R.layout.activity_main)
 
         DailySnapshotReceiver.scheduleDaily(this)
+        val serviceIntent = Intent(this, KeepAliveService::class.java)
+        androidx.core.content.ContextCompat.startForegroundService(this, serviceIntent)
 
         spApp = findViewById(R.id.spAppFilter)
         spDate = findViewById(R.id.spDateFilter)
