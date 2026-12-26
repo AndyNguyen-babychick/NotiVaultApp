@@ -45,12 +45,14 @@ class MainActivity : AppCompatActivity() {
         findViewById<ImageButton>(R.id.btnMenu).setOnClickListener { v ->
             val popup = PopupMenu(this, v)
             popup.menu.add("Xuất Excel (CSV)")
+            popup.menu.add("Chọn App theo dõi (Tiết kiệm pin)")
             popup.menu.add("Lọc theo App")
             popup.menu.add("Lọc theo Ngày")
             popup.menu.add("Cấp quyền & Chạy ngầm")
             popup.setOnMenuItemClickListener { item ->
                 when (item.title.toString()) {
                     "Xuất Excel (CSV)" -> exportExcel()
+                    "Chọn App theo dõi (Tiết kiệm pin)" -> showWhitelistDialog()
                     "Lọc theo App" -> showAppFilterDialog()
                     "Lọc theo Ngày" -> showDateFilterDialog()
                     "Cấp quyền & Chạy ngầm" -> openPerm()
@@ -130,5 +132,36 @@ class MainActivity : AppCompatActivity() {
         } catch (e: Exception) {
             Toast.makeText(this, "Lỗi xuất file: ${e.message}", Toast.LENGTH_LONG).show()
         }
+    }
+
+    private fun showWhitelistDialog() {
+        val pm = packageManager
+        val apps = pm.getInstalledApplications(0)
+            .filter { pm.getLaunchIntentForPackage(it.packageName) != null && it.packageName != packageName }
+            .sortedBy { pm.getApplicationLabel(it).toString().lowercase() }
+
+        val names = apps.map { pm.getApplicationLabel(it).toString() }.toTypedArray()
+        val pkgs = apps.map { it.packageName }
+        val selected = AppFilterPrefs.getSelectedPackages(this).toMutableSet()
+        val checked = pkgs.map { selected.contains(it) }.toBooleanArray()
+
+        AlertDialog.Builder(this)
+            .setTitle("Chỉ theo dõi các App đã chọn")
+            .setMultiChoiceItems(names, checked) { _, which, isChecked ->
+                if (isChecked) selected.add(pkgs[which]) else selected.remove(pkgs[which])
+            }
+            .setPositiveButton("Bật lọc & Lưu") { _, _ ->
+                AppFilterPrefs.setSelectedPackages(this, selected)
+                AppFilterPrefs.setWhitelistEnabled(this, selected.isNotEmpty())
+                val msg = if (selected.isEmpty()) "Đã tắt lọc (theo dõi tất cả)"
+                else "Chỉ theo dõi ${selected.size} app đã chọn"
+                Toast.makeText(this, msg, Toast.LENGTH_LONG).show()
+            }
+            .setNeutralButton("Theo dõi tất cả") { _, _ ->
+                AppFilterPrefs.setWhitelistEnabled(this, false)
+                Toast.makeText(this, "Đã chuyển sang theo dõi tất cả app", Toast.LENGTH_SHORT).show()
+            }
+            .setNegativeButton("Hủy", null)
+            .show()
     }
 }
