@@ -42,5 +42,6 @@
             android:exported="false" />
 
         <receiver android:name=".DailySnapshotReceiver" android:exported="false" />
+        <receiver android:name=".BackgroundRefreshReceiver" android:exported="false" />
     </application>
 </manifest>
