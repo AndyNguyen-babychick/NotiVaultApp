@@ -15,6 +15,16 @@ android {
         versionName = "1.3"
     }
 
+    
+    signingConfigs {
+        getByName("debug") {
+            storeFile = file("my-release.keystore")
+            storePassword = "123456"
+            keyAlias = "notivault"
+            keyPassword = "123456"
+        }
+    }
+
     buildTypes {
         release {
             isMinifyEnabled = false
