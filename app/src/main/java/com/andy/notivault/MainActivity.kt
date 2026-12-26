@@ -5,6 +5,9 @@ import android.content.Intent
 import android.os.Bundle
 import android.text.Editable
 import android.text.TextWatcher
+import android.view.LayoutInflater
+import android.view.View
+import android.view.ViewGroup
 import android.widget.*
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
@@ -31,6 +34,14 @@ class MainActivity : AppCompatActivity() {
         listView = findViewById(R.id.lvNotifications)
         adapter = NotificationAdapter(this, emptyList())
         listView.adapter = adapter
+
+        // Nhấn vào lịch sử thông báo -> mở đúng tin nhắn đó hoặc mở ứng dụng gốc
+        listView.setOnItemClickListener { _, _, position, _ ->
+            if (position in filteredItems.indices) {
+                val item = filteredItems[position]
+                openNotificationSource(item)
+            }
+        }
 
         val openPerm = {
             startActivity(Intent(this, PermissionActivity::class.java))
@@ -79,6 +90,25 @@ class MainActivity : AppCompatActivity() {
         })
     }
 
+    private fun openNotificationSource(item: NotiItem) {
+        // Ưu tiên 1: Mở thẳng đoạn chat qua PendingIntent đã lưu trong phiên
+        val pi = IntentCache.get(item.timestamp, item.packageName)
+        if (pi != null) {
+            try {
+                pi.send()
+                return
+            } catch (_: Exception) {}
+        }
+        // Ưu tiên 2: Mở ứng dụng gốc
+        val launchIntent = packageManager.getLaunchIntentForPackage(item.packageName)
+        if (launchIntent != null) {
+            launchIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            startActivity(launchIntent)
+        } else {
+            Toast.makeText(this, "Không thể mở ứng dụng ${item.appName}", Toast.LENGTH_SHORT).show()
+        }
+    }
+
     override fun onResume() {
         super.onResume()
         reloadData()
@@ -104,11 +134,41 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun showAppFilterDialog() {
-        val apps = (listOf("Tất cả App") + allItems.map { it.appName }.distinct().sorted()).toTypedArray()
+        val distinctPairs = allItems
+            .distinctBy { it.appName }
+            .sortedBy { it.appName.lowercase() }
+            .map { it.appName to it.packageName }
+
+        val entries = listOf("Tất cả App" to "") + distinctPairs
+
+        val dialogAdapter = object : BaseAdapter() {
+            override fun getCount(): Int = entries.size
+            override fun getItem(position: Int) = entries[position]
+            override fun getItemId(position: Int): Long = position.toLong()
+            override fun getView(position: Int, convertView: View?, parent: ViewGroup?): View {
+                val view = convertView ?: LayoutInflater.from(this@MainActivity)
+                    .inflate(R.layout.item_app_filter, parent, false)
+                val (name, pkg) = entries[position]
+                val iv = view.findViewById<ImageView>(R.id.ivFilterIcon)
+                val tv = view.findViewById<TextView>(R.id.tvFilterName)
+                tv.text = name
+                if (pkg.isEmpty()) {
+                    iv.setImageResource(R.drawable.ic_launcher_custom)
+                } else {
+                    try {
+                        iv.setImageDrawable(packageManager.getApplicationIcon(pkg))
+                    } catch (_: Exception) {
+                        iv.setImageResource(R.drawable.ic_launcher_custom)
+                    }
+                }
+                return view
+            }
+        }
+
         AlertDialog.Builder(this)
             .setTitle("Lọc theo ứng dụng")
-            .setItems(apps) { _, which ->
-                selectedApp = apps[which]
+            .setAdapter(dialogAdapter) { _, which ->
+                selectedApp = entries[which].first
                 applyFilters()
             }
             .show()
@@ -123,15 +183,6 @@ class MainActivity : AppCompatActivity() {
                 applyFilters()
             }
             .show()
-    }
-
-    private fun exportExcel() {
-        try {
-            val file = StorageManager.exportToExcelCsv(this, filteredItems)
-            Toast.makeText(this, "Đã xuất: Downloads/NotiVault/${file.name}", Toast.LENGTH_LONG).show()
-        } catch (e: Exception) {
-            Toast.makeText(this, "Lỗi xuất file: ${e.message}", Toast.LENGTH_LONG).show()
-        }
     }
 
     private fun showWhitelistDialog() {
@@ -163,5 +214,14 @@ class MainActivity : AppCompatActivity() {
             }
             .setNegativeButton("Hủy", null)
             .show()
+    }
+
+    private fun exportExcel() {
+        try {
+            val file = StorageManager.exportToExcelCsv(this, filteredItems)
+            Toast.makeText(this, "Đã xuất: Downloads/NotiVault/${file.name}", Toast.LENGTH_LONG).show()
+        } catch (e: Exception) {
+            Toast.makeText(this, "Lỗi xuất file: ${e.message}", Toast.LENGTH_LONG).show()
+        }
     }
 }

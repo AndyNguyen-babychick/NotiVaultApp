@@ -44,5 +44,10 @@ class NotiListenerService : NotificationListenerService() {
         }
 
         StorageManager.saveNotification(applicationContext, pkg, appName, title, text)
+        // Lưu PendingIntent để bấm vào nhảy thẳng tới đoạn chat
+        val all = StorageManager.loadAllNotifications(applicationContext)
+        if (all.isNotEmpty()) {
+            IntentCache.put(all.first().timestamp, pkg, sbn.notification.contentIntent)
+        }
     }
 }
