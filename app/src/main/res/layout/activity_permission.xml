@@ -19,140 +19,162 @@
             android:src="@android:drawable/ic_menu_revert"
             android:tint="#FFFFFF"
             android:contentDescription="Back" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Cấp quyền &amp; Chạy ngầm"
+            android:textColor="#FFFFFF"
+            android:textSize="18sp"
+            android:textStyle="bold"
+            android:layout_marginStart="8dp" />
     </LinearLayout>
 
     <ScrollView
         android:layout_width="match_parent"
         android:layout_height="0dp"
         android:layout_weight="1"
-        android:paddingHorizontal="24dp">
+        android:paddingHorizontal="16dp">
 
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:orientation="vertical"
-            android:gravity="center_horizontal">
-
-            <ImageView
-                android:layout_width="64dp"
-                android:layout_height="64dp"
-                android:src="@android:drawable/ic_menu_manage"
-                android:tint="#FFFFFF"
-                android:layout_marginTop="12dp" />
+            android:orientation="vertical">
 
             <TextView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="What to do if the app does not work"
-                android:textColor="#FFFFFF"
-                android:textSize="20sp"
-                android:textStyle="bold"
-                android:gravity="center"
-                android:layout_marginTop="18dp" />
-
-            <TextView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:text="On some devices you may need to enable additional permissions or disable certain restrictions:"
-                android:textColor="#E3F2FD"
-                android:textSize="15sp"
-                android:gravity="center"
-                android:layout_marginTop="10dp" />
-
-            <TextView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:text="- Autostart (Enabled)\n- Run in background (Enabled)\n- Battery Saver (No restrictions)\n- Adaptive Battery (Off)\n- Battery Optimization (Off)"
-                android:textColor="#FFFFFF"
-                android:textSize="16sp"
-                android:gravity="center"
-                android:lineSpacingExtra="4dp"
-                android:layout_marginTop="20dp" />
-
-            <Button
-                android:id="@+id/btnOpenNotiAccess"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:text="Bật quyền đọc thông báo (Notification Access)"
-                android:backgroundTint="#FFFFFF"
-                android:textColor="#2196F3"
-                android:layout_marginTop="24dp" />
-
-            <Button
-                android:id="@+id/btnOpenBattery"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:text="Tắt tối ưu pin (Battery Optimization)"
-                android:backgroundTint="#1976D2"
-                android:textColor="#FFFFFF"
-                android:layout_marginTop="8dp" />
-
-            <TextView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:text="Other issues"
-                android:textColor="#FFFFFF"
-                android:textSize="17sp"
-                android:textStyle="bold"
-                android:gravity="center"
-                android:layout_marginTop="24dp" />
-
-            <TextView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:text="Some apps (Speed Booster, Cache Cleaner, RAM Cleaner, Antivirus, Battery Saver...) may kill running services to free up resources. Whitelist this app if you are using one of these apps."
+                android:text="Nhấn vào từng mục bên dưới để mở cài đặt tương ứng:"
                 android:textColor="#E3F2FD"
                 android:textSize="14sp"
                 android:gravity="center"
-                android:layout_marginTop="8dp" />
+                android:layout_marginBottom="16dp" />
 
-            <TextView
+            <!-- Mục 1: Notification Access -->
+            <LinearLayout
+                android:id="@+id/rowNotiAccess"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="Enable all permissions and disable any restrictions"
-                android:textColor="#FFFFFF"
-                android:textStyle="bold"
-                android:textSize="14sp"
-                android:gravity="center"
-                android:layout_marginTop="12dp"
-                android:layout_marginBottom="20dp" />
+                android:background="#FFFFFF"
+                android:padding="14dp"
+                android:orientation="vertical"
+                android:layout_marginBottom="10dp">
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="1. Quyền đọc thông báo (Notification Access)"
+                    android:textColor="#212121"
+                    android:textSize="15sp"
+                    android:textStyle="bold" />
+                <TextView
+                    android:id="@+id/tvStatusNoti"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="Đang kiểm tra..."
+                    android:textSize="13sp"
+                    android:layout_marginTop="4dp" />
+            </LinearLayout>
+
+            <!-- Mục 2: Autostart -->
+            <LinearLayout
+                android:id="@+id/rowAutostart"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:background="#FFFFFF"
+                android:padding="14dp"
+                android:orientation="vertical"
+                android:layout_marginBottom="10dp">
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="2. Autostart (Tự khởi chạy)"
+                    android:textColor="#212121"
+                    android:textSize="15sp"
+                    android:textStyle="bold" />
+                <TextView
+                    android:id="@+id/tvStatusAutostart"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="Chưa kích hoạt - Nhấn để mở"
+                    android:textSize="13sp"
+                    android:layout_marginTop="4dp" />
+            </LinearLayout>
+
+            <!-- Mục 3: Run in background -->
+            <LinearLayout
+                android:id="@+id/rowBackground"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:background="#FFFFFF"
+                android:padding="14dp"
+                android:orientation="vertical"
+                android:layout_marginBottom="10dp">
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="3. Run in background (Chạy ngầm)"
+                    android:textColor="#212121"
+                    android:textSize="15sp"
+                    android:textStyle="bold" />
+                <TextView
+                    android:id="@+id/tvStatusBackground"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="Đang kiểm tra..."
+                    android:textSize="13sp"
+                    android:layout_marginTop="4dp" />
+            </LinearLayout>
+
+            <!-- Mục 4: Battery Saver / Adaptive Battery -->
+            <LinearLayout
+                android:id="@+id/rowBatterySaver"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:background="#FFFFFF"
+                android:padding="14dp"
+                android:orientation="vertical"
+                android:layout_marginBottom="10dp">
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="4. Battery Saver / Adaptive Battery (Không hạn chế)"
+                    android:textColor="#212121"
+                    android:textSize="15sp"
+                    android:textStyle="bold" />
+                <TextView
+                    android:id="@+id/tvStatusSaver"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="Đang kiểm tra..."
+                    android:textSize="13sp"
+                    android:layout_marginTop="4dp" />
+            </LinearLayout>
+
+            <!-- Mục 5: Battery Optimization -->
+            <LinearLayout
+                android:id="@+id/rowBatteryOpt"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:background="#FFFFFF"
+                android:padding="14dp"
+                android:orientation="vertical"
+                android:layout_marginBottom="20dp">
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="5. Battery Optimization (Tắt tối ưu pin)"
+                    android:textColor="#212121"
+                    android:textSize="15sp"
+                    android:textStyle="bold" />
+                <TextView
+                    android:id="@+id/tvStatusOpt"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="Đang kiểm tra..."
+                    android:textSize="13sp"
+                    android:layout_marginTop="4dp" />
+            </LinearLayout>
+
         </LinearLayout>
     </ScrollView>
-
-    <LinearLayout
-        android:layout_width="match_parent"
-        android:layout_height="64dp"
-        android:background="#FFFFFF"
-        android:gravity="center_vertical"
-        android:paddingHorizontal="16dp"
-        android:orientation="horizontal">
-
-        <ImageView
-            android:layout_width="40dp"
-            android:layout_height="40dp"
-            android:src="@drawable/ic_launcher_custom" />
-
-        <LinearLayout
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_weight="1"
-            android:orientation="vertical"
-            android:layout_marginStart="12dp">
-
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="Notification History Log"
-                android:textColor="#212121"
-                android:textSize="15sp"
-                android:textStyle="bold" />
-
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="CHECK"
-                android:textColor="#757575"
-                android:textSize="13sp" />
-        </LinearLayout>
-    </LinearLayout>
 </LinearLayout>

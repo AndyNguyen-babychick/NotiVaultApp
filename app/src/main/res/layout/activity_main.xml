@@ -17,19 +17,10 @@
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
-            android:text="Notification Histor..."
+            android:text="Notification History"
             android:textColor="#FFFFFF"
             android:textSize="20sp"
             android:textStyle="bold" />
-
-        <ImageButton
-            android:id="@+id/btnHelp"
-            android:layout_width="40dp"
-            android:layout_height="40dp"
-            android:background="?attr/selectableItemBackgroundBorderless"
-            android:src="@android:drawable/ic_menu_help"
-            android:tint="#FFFFFF"
-            android:contentDescription="Help" />
 
         <ImageButton
             android:id="@+id/btnPermissions"

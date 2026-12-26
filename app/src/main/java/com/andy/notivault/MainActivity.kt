@@ -35,7 +35,6 @@ class MainActivity : AppCompatActivity() {
         val openPerm = {
             startActivity(Intent(this, PermissionActivity::class.java))
         }
-        findViewById<ImageButton>(R.id.btnHelp).setOnClickListener { openPerm() }
         findViewById<ImageButton>(R.id.btnPermissions).setOnClickListener { openPerm() }
 
         findViewById<ImageButton>(R.id.btnRefresh).setOnClickListener {
