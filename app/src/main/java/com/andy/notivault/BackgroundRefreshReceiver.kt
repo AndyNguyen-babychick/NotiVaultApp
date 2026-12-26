@@ -5,6 +5,8 @@ import android.app.PendingIntent
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
+import android.content.pm.PackageManager
+import android.os.PowerManager
 
 class BackgroundRefreshReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent?) {
@@ -20,16 +22,29 @@ class BackgroundRefreshReceiver : BroadcastReceiver() {
         private const val REQ_CODE = 2002
 
         fun performRefresh(context: Context): Int {
-            val pkgs = AppRefreshPrefs.getSelectedPackages(context)
+            val pm = context.getSystemService(Context.POWER_SERVICE) as PowerManager
+            val wakeLock = pm.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "NotiVault:RefreshWakeLock")
             var count = 0
-            val pm = context.packageManager
-            for (pkg in pkgs) {
-                try {
-                    val launch = pm.getLaunchIntentForPackage(pkg)
-                    if (launch != null) {
-                        count++
-                    }
-                } catch (_: Exception) {}
+            try {
+                // Giữ CPU tỉnh ngắn (5 giây) để đánh thức kết nối/tiến trình của các app đã chọn
+                wakeLock.acquire(5_000L)
+                val pkgs = AppRefreshPrefs.getSelectedPackages(context)
+                val pkgMgr = context.packageManager
+                for (pkg in pkgs) {
+                    try {
+                        // Kiểm tra và gửi broadcast kích hoạt nhẹ (không làm phiền người dùng)
+                        val info = pkgMgr.getPackageInfo(pkg, PackageManager.GET_ACTIVITIES)
+                        if (info != null) {
+                            val ping = Intent("android.intent.action.SYNC").apply {
+                                setPackage(pkg)
+                            }
+                            context.sendBroadcast(ping)
+                            count++
+                        }
+                    } catch (_: Exception) {}
+                }
+            } finally {
+                if (wakeLock.isHeld) wakeLock.release()
             }
             return count
         }
