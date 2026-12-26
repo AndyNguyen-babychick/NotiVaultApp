@@ -3,10 +3,14 @@
 
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
 
     <application
         android:allowBackup="true"
-        android:label="NotiVault 30D"
+        android:icon="@drawable/ic_launcher_custom"
+        android:roundIcon="@drawable/ic_launcher_custom"
+        android:label="NotiVault History"
         android:theme="@style/Theme.MaterialComponents.DayNight.NoActionBar">
 
         <activity
@@ -18,7 +22,10 @@
             </intent-filter>
         </activity>
 
-        <!-- Dịch vụ đọc thông báo -->
+        <activity
+            android:name=".PermissionActivity"
+            android:exported="false" />
+
         <service
             android:name=".NotiListenerService"
             android:label="NotiVault Listener"
@@ -29,7 +36,11 @@
             </intent-filter>
         </service>
 
-        <!-- Hẹn giờ chốt sổ cuối ngày -->
+        <service
+            android:name=".KeepAliveService"
+            android:foregroundServiceType="specialUse"
+            android:exported="false" />
+
         <receiver android:name=".DailySnapshotReceiver" android:exported="false" />
     </application>
 </manifest>
