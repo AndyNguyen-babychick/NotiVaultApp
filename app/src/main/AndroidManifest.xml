@@ -41,9 +41,23 @@
         <service
             android:name=".KeepAliveService"
             android:foregroundServiceType="specialUse"
-            android:exported="false" />
+            android:exported="false">
+            <property
+                android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
+                android:value="Keep notification listener and daily snapshot alive" />
+        </service>
 
         <receiver android:name=".DailySnapshotReceiver" android:exported="false" />
         <receiver android:name=".BackgroundRefreshReceiver" android:exported="false" />
+
+        <receiver
+            android:name=".BootReceiver"
+            android:enabled="true"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.QUICKBOOT_POWERON" />
+            </intent-filter>
+        </receiver>
     </application>
 </manifest>

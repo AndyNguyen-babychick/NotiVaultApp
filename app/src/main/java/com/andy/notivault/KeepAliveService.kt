@@ -16,7 +16,11 @@ class KeepAliveService : Service() {
     override fun onCreate() {
         super.onCreate()
         createChannel()
-        startForeground(NOTI_ID, buildNotification())
+        try {
+            startForeground(NOTI_ID, buildNotification())
+        } catch (_: Exception) {
+            stopSelf()
+        }
     }
 
     private fun createChannel() {
